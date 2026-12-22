@@ -62,6 +62,9 @@ const nodeComponent = computed(() => {
 })
 
 const isCardMode = computed(() => nodeComponent.value === ProxyNodeCard)
+const isLoadBalance = computed(
+  () => props.proxyGroup.type?.toLowerCase() === 'loadbalance',
+)
 </script>
 
 <template>
@@ -75,14 +78,20 @@ const isCardMode = computed(() => nodeComponent.value === ProxyNodeCard)
     :is-selected="proxyGroup.now === proxyName"
     :data-proxy-group="proxyGroup.name"
     :data-selected="proxyGroup.now === proxyName"
-    v-bind="
-      isCardMode
+    v-bind="{
+      ...(isLoadBalance
+        ? {
+            isActiveInLB: proxyGroup.active?.includes(proxyName) ?? false,
+            lbStrategy: proxyGroup.strategy ?? '',
+          }
+        : {}),
+      ...(isCardMode
         ? {
             isRecommended: recommendedNode === proxyName,
             groupName: proxyGroup.name,
           }
-        : {}
-    "
+        : {}),
+    }"
     @click="proxiesStore.selectProxyInGroup(proxyGroup, proxyName)"
   />
   <div

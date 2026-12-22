@@ -294,6 +294,8 @@ export function sortProxiesByOrderingType({
   }
 
   const finalTestUrl = testUrl || urlForLatencyTest
+  const compareNatural = (a: string, b: string) =>
+    a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' })
   const needsScore =
     orderingType === PROXIES_ORDERING_TYPE.QUALITY_ASC ||
     orderingType === PROXIES_ORDERING_TYPE.QUALITY_DESC
@@ -316,40 +318,87 @@ export function sortProxiesByOrderingType({
       return proxyGroupPriority
     }
 
+    let diff = 0
     switch (orderingType) {
-      case PROXIES_ORDERING_TYPE.LATENCY_ASC:
-        if (a.latency === latencyQualityMap.NOT_CONNECTED) return 1
-        if (b.latency === latencyQualityMap.NOT_CONNECTED) return -1
-        return a.latency - b.latency
+      case PROXIES_ORDERING_TYPE.LATENCY_ASC: {
+        const aDis = a.latency === latencyQualityMap.NOT_CONNECTED
+        const bDis = b.latency === latencyQualityMap.NOT_CONNECTED
+        if (aDis && bDis) {
+          diff = 0
+        } else if (aDis) {
+          return 1
+        } else if (bDis) {
+          return -1
+        } else {
+          diff = a.latency - b.latency
+        }
+        break
+      }
 
-      case PROXIES_ORDERING_TYPE.LATENCY_DESC:
-        if (a.latency === latencyQualityMap.NOT_CONNECTED) return 1
-        if (b.latency === latencyQualityMap.NOT_CONNECTED) return -1
-        return b.latency - a.latency
+      case PROXIES_ORDERING_TYPE.LATENCY_DESC: {
+        const aDis = a.latency === latencyQualityMap.NOT_CONNECTED
+        const bDis = b.latency === latencyQualityMap.NOT_CONNECTED
+        if (aDis && bDis) {
+          diff = 0
+        } else if (aDis) {
+          return 1
+        } else if (bDis) {
+          return -1
+        } else {
+          diff = b.latency - a.latency
+        }
+        break
+      }
 
       case PROXIES_ORDERING_TYPE.NAME_ASC:
-        return a.name.localeCompare(b.name)
+        return compareNatural(a.name, b.name)
 
       case PROXIES_ORDERING_TYPE.NAME_DESC:
-        return b.name.localeCompare(a.name)
+        return compareNatural(b.name, a.name)
 
-      case PROXIES_ORDERING_TYPE.QUALITY_ASC:
-        if (a.latency === latencyQualityMap.NOT_CONNECTED) return 1
-        if (b.latency === latencyQualityMap.NOT_CONNECTED) return -1
-        if (a.score === 0 && b.score > 0) return 1
-        if (b.score === 0 && a.score > 0) return -1
-        return a.score - b.score
+      case PROXIES_ORDERING_TYPE.QUALITY_ASC: {
+        const aDis = a.latency === latencyQualityMap.NOT_CONNECTED
+        const bDis = b.latency === latencyQualityMap.NOT_CONNECTED
+        if (aDis && bDis) {
+          diff = 0
+        } else if (aDis) {
+          return 1
+        } else if (bDis) {
+          return -1
+        } else {
+          if (a.score === 0 && b.score > 0) return 1
+          if (b.score === 0 && a.score > 0) return -1
+          diff = a.score - b.score
+        }
+        break
+      }
 
-      case PROXIES_ORDERING_TYPE.QUALITY_DESC:
-        if (a.latency === latencyQualityMap.NOT_CONNECTED) return 1
-        if (b.latency === latencyQualityMap.NOT_CONNECTED) return -1
-        if (a.score === 0 && b.score > 0) return 1
-        if (b.score === 0 && a.score > 0) return -1
-        return b.score - a.score
+      case PROXIES_ORDERING_TYPE.QUALITY_DESC: {
+        const aDis = a.latency === latencyQualityMap.NOT_CONNECTED
+        const bDis = b.latency === latencyQualityMap.NOT_CONNECTED
+        if (aDis && bDis) {
+          diff = 0
+        } else if (aDis) {
+          return 1
+        } else if (bDis) {
+          return -1
+        } else {
+          if (a.score === 0 && b.score > 0) return 1
+          if (b.score === 0 && a.score > 0) return -1
+          diff = b.score - a.score
+        }
+        break
+      }
 
       default:
-        return 0
+        diff = 0
     }
+
+    if (diff !== 0) {
+      return diff
+    }
+
+    return compareNatural(a.name, b.name)
   })
 
   return keyed.map((item) => item.name)

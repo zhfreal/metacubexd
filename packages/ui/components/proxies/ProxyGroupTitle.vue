@@ -92,6 +92,15 @@ const speedLabel = computed(
         <span class="shrink-0 font-bold">
           {{ formatProxyType(proxyGroup.type, t) }}
         </span>
+        <span
+          v-if="
+            proxyGroup.type?.toLowerCase() === 'loadbalance' &&
+            proxyGroup.strategy
+          "
+          class="badge font-mono badge-xs uppercase badge-secondary"
+        >
+          {{ proxyGroup.strategy }}
+        </span>
         <template v-if="proxyGroup.now?.length > 0">
           <IconChevronRight :size="18" class="shrink-0" />
           <span class="min-w-0 truncate">{{ proxyGroup.now }}</span>
@@ -104,6 +113,7 @@ const speedLabel = computed(
       v-if="!proxiesStore.collapsedMap[proxyGroup.name]"
       :proxy-name-list="sortedProxyNames"
       :now="proxyGroup.now"
+      :active-nodes="proxyGroup.active"
       :test-url="proxyGroup.testUrl || null"
       @select="(name) => proxiesStore.selectProxyInGroup(proxyGroup, name)"
     />
